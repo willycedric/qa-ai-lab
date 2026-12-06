@@ -22,7 +22,7 @@ build-backend = "hatchling.build"
 packages = ["src/qa_ai_lab"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests/unit"]
 norecursedirs = ["examples", "proposals"]
 base_url = "https://www.saucedemo.com"
 asyncio_mode = "auto"
