@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+token*.txt
+secrets/
+
+# Local data and editors
+data/raw/
+*.parquet
+.DS_Store
+.idea/
+.vscode/
+
+# Agent outputs: proposals are reviewed, never committed automatically
+proposals/
+test-results/
