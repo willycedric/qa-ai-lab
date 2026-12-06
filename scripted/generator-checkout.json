@@ -1,0 +1,136 @@
+{
+  "note": "Hand-written script for the offline demo, not a recording of a model. The tool calls run for real against the browser. Replace with a real recording: LLM_MODE=record (see README).",
+  "turns": [
+    [
+      {
+        "type": "text",
+        "text": "Je vérifie les locators du parcours avant d'écrire."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s13",
+        "name": "navigate",
+        "input": {
+          "url": "https://www.saucedemo.com"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s01",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=username]",
+          "text": "standard_user"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s02",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=password]",
+          "text": "secret_sauce"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s03",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=login-button]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s14",
+        "name": "list_test_ids",
+        "input": {}
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s15",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=add-to-cart-sauce-labs-backpack]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s16",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=shopping-cart-link]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s17",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=checkout]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s18",
+        "name": "list_test_ids",
+        "input": {}
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s19",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=firstName]",
+          "text": "Camille"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s20",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=lastName]",
+          "text": "Durand"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s21",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=postalCode]",
+          "text": "75011"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s22",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=continue]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s23",
+        "name": "list_test_ids",
+        "input": {}
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "Tous les éléments ont un attribut data-test stable. Un test par scénario du plan ; les montants sont relus à l'écran plutôt que codés en dur, la taxe n'étant pas spécifiée.\n\n```python\nimport re\n\nfrom playwright.sync_api import Page, expect\n\n\ndef amount(text: str) -> float:\n    match = re.search(r\"\\$([\\d.]+)\", text)\n    assert match\n    return float(match.group(1))\n\n\ndef go_to_checkout(page: Page, *products: str) -> None:\n    for product in products:\n        page.get_by_test_id(f\"add-to-cart-{product}\").click()\n    page.get_by_test_id(\"shopping-cart-link\").click()\n    page.get_by_test_id(\"checkout\").click()\n\n\ndef test_checkout_opens_customer_form(logged_in_page: Page) -> None:\n    go_to_checkout(logged_in_page, \"sauce-labs-backpack\")\n    expect(logged_in_page.get_by_test_id(\"title\")).to_have_text(\"Checkout: Your Information\")\n    for field in (\"firstName\", \"lastName\", \"postalCode\"):\n        expect(logged_in_page.get_by_test_id(field)).to_be_visible()\n\n\ndef test_postal_code_is_required(logged_in_page: Page) -> None:\n    page = logged_in_page\n    go_to_checkout(page, \"sauce-labs-backpack\")\n    page.get_by_test_id(\"continue\").click()\n    expect(page.get_by_test_id(\"error\")).to_have_text(\"Error: First Name is required\")\n    page.get_by_test_id(\"firstName\").fill(\"Camille\")\n    page.get_by_test_id(\"lastName\").fill(\"Durand\")\n    page.get_by_test_id(\"continue\").click()\n    expect(page.get_by_test_id(\"error\")).to_have_text(\"Error: Postal Code is required\")\n\n\ndef test_overview_total_is_subtotal_plus_tax(logged_in_page: Page) -> None:\n    page = logged_in_page\n    go_to_checkout(page, \"sauce-labs-backpack\", \"sauce-labs-bike-light\")\n    page.get_by_test_id(\"firstName\").fill(\"Camille\")\n    page.get_by_test_id(\"lastName\").fill(\"Durand\")\n    page.get_by_test_id(\"postalCode\").fill(\"75011\")\n    page.get_by_test_id(\"continue\").click()\n\n    expect(page.get_by_test_id(\"inventory-item\")).to_have_count(2)\n    prices = [amount(p) for p in page.get_by_test_id(\"inventory-item-price\").all_inner_texts()]\n    subtotal = amount(page.get_by_test_id(\"subtotal-label\").inner_text())\n    tax = amount(page.get_by_test_id(\"tax-label\").inner_text())\n    total = amount(page.get_by_test_id(\"total-label\").inner_text())\n    assert round(sum(prices), 2) == subtotal\n    assert round(subtotal + tax, 2) == total\n\n\ndef test_finish_confirms_and_empties_cart(logged_in_page: Page) -> None:\n    page = logged_in_page\n    go_to_checkout(page, \"sauce-labs-backpack\")\n    page.get_by_test_id(\"firstName\").fill(\"Camille\")\n    page.get_by_test_id(\"lastName\").fill(\"Durand\")\n    page.get_by_test_id(\"postalCode\").fill(\"75011\")\n    page.get_by_test_id(\"continue\").click()\n    page.get_by_test_id(\"finish\").click()\n    expect(page.get_by_test_id(\"complete-header\")).to_have_text(\"Thank you for your order!\")\n    expect(page.get_by_test_id(\"shopping-cart-badge\")).to_have_count(0)\n```\n"
+      }
+    ]
+  ]
+}

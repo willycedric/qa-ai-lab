@@ -1,0 +1,93 @@
+{
+  "note": "Hand-written script for the offline demo, not a recording of a model. The tool calls run for real against the browser. Replace with a real recording: LLM_MODE=record (see README).",
+  "turns": [
+    [
+      {
+        "type": "text",
+        "text": "Le test échoue sur le premier clic : je reproduis le parcours."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s24",
+        "name": "navigate",
+        "input": {
+          "url": "https://www.saucedemo.com"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s01",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=username]",
+          "text": "standard_user"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s02",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=password]",
+          "text": "secret_sauce"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s03",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=login-button]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s25",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=add-to-cart-backpack]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "Le locator ne trouve rien. Je liste les test ids du catalogue."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s26",
+        "name": "list_test_ids",
+        "input": {}
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s27",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=add-to-cart-sauce-labs-backpack]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s28",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=shopping-cart-link]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "Le bouton existe toujours, avec un test id qui reprend le nom complet du produit (add-to-cart-sauce-labs-backpack). Le comportement est inchangé : le badge passe à 1 et le panier contient le sac. Seul le locator est à corriger.\n\n```diff\n--- a/examples/broken/test_add_to_cart.py\n+++ b/examples/broken/test_add_to_cart.py\n@@ -6,7 +6,7 @@\n \n def test_add_backpack_to_cart(logged_in_page: Page) -> None:\n     page = logged_in_page\n-    page.get_by_test_id(\"add-to-cart-backpack\").click()\n+    page.get_by_test_id(\"add-to-cart-sauce-labs-backpack\").click()\n     expect(page.get_by_test_id(\"shopping-cart-badge\")).to_have_text(\"1\")\n     page.get_by_test_id(\"shopping-cart-link\").click()\n     expect(page.get_by_test_id(\"inventory-item-name\")).to_have_text([\"Sauce Labs Backpack\"])\n```\n"
+      }
+    ]
+  ]
+}

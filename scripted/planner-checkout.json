@@ -1,0 +1,133 @@
+{
+  "note": "Hand-written script for the offline demo, not a recording of a model. The tool calls run for real against the browser. Replace with a real recording: LLM_MODE=record (see README).",
+  "turns": [
+    [
+      {
+        "type": "text",
+        "text": "J'ouvre l'application pour repérer le parcours."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s04",
+        "name": "navigate",
+        "input": {
+          "url": "https://www.saucedemo.com"
+        }
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "Page de connexion avec le compte de démonstration affiché. Je me connecte."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s01",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=username]",
+          "text": "standard_user"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s02",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=password]",
+          "text": "secret_sauce"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s03",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=login-button]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s05",
+        "name": "list_test_ids",
+        "input": {}
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s06",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=add-to-cart-sauce-labs-backpack]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s07",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=shopping-cart-link]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "tool_use",
+        "id": "toolu_s08",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=checkout]"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s09",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=continue]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "Le formulaire refuse l'envoi à vide. Je vérifie le message pour le code postal seul."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s10",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=firstName]",
+          "text": "Camille"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s11",
+        "name": "fill",
+        "input": {
+          "selector": "[data-test=lastName]",
+          "text": "Durand"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_s12",
+        "name": "click",
+        "input": {
+          "selector": "[data-test=continue]"
+        }
+      }
+    ],
+    [
+      {
+        "type": "text",
+        "text": "# Plan de test : Passer commande\n\n## Scénario 1 : accès au formulaire client (critère 1)\n- Préconditions : utilisateur `standard_user` connecté, un article dans le panier.\n- Étapes : ouvrir le panier, cliquer sur « Checkout ».\n- Résultat attendu : la page « Checkout: Your Information » affiche les champs prénom, nom et code postal.\n\n## Scénario 2 : champs obligatoires (critère 2)\n- Préconditions : formulaire client ouvert.\n- Étapes : cliquer sur « Continue » sans rien saisir ; puis saisir prénom et nom sans code postal.\n- Résultat attendu : « Error: First Name is required », puis « Error: Postal Code is required » ; on reste sur le formulaire.\n\n## Scénario 3 : récapitulatif et total (critère 3)\n- Préconditions : deux articles dans le panier, formulaire rempli.\n- Étapes : cliquer sur « Continue ».\n- Résultat attendu : les deux articles sont listés ; sous-total = somme des prix ; total = sous-total + taxe.\n\n## Scénario 4 : confirmation (critère 4)\n- Préconditions : récapitulatif affiché.\n- Étapes : cliquer sur « Finish ».\n- Résultat attendu : « Thank you for your order! » ; le badge du panier a disparu.\n\n## Points à clarifier\n- La story ne dit pas comment la taxe est calculée : l'application affiche un montant sans taux.\n- Le format attendu du code postal n'est pas précisé (français à 5 chiffres, international ?).\n- Le comportement avec un panier vide n'est pas décrit ; non exploré ici, à confirmer avec le PO.\n"
+      }
+    ]
+  ]
+}
